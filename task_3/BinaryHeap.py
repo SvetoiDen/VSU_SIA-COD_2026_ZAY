@@ -20,7 +20,7 @@ class BinaryHeap:
         heap = self._heap
         if self._max_heap:
             while i > 0:
-                parent = (i - 1) >> 1
+                parent = (i - 1) // 2
                 if heap[i] > heap[parent]:
                     heap[i], heap[parent] = heap[parent], heap[i]
                     i = parent
@@ -28,7 +28,7 @@ class BinaryHeap:
                     break
         else:
             while i > 0:
-                parent = (i - 1) >> 1
+                parent = (i - 1) // 2
                 if heap[i] < heap[parent]:
                     heap[i], heap[parent] = heap[parent], heap[i]
                     i = parent
@@ -37,15 +37,15 @@ class BinaryHeap:
 
     def _sift_down(self, i: int) -> None:
         heap = self._heap
-        n = len(heap)
+        lenheap = self.size()
         if self._max_heap:
             while True:
                 left = 2 * i + 1
-                if left >= n:
+                if left >= lenheap:
                     return
                 right = left + 1
                 best = left
-                if right < n and heap[right] > heap[left]:
+                if right < lenheap and heap[right] > heap[left]:
                     best = right
                 if heap[best] > heap[i]:
                     heap[i], heap[best] = heap[best], heap[i]
@@ -55,11 +55,11 @@ class BinaryHeap:
         else:
             while True:
                 left = 2 * i + 1
-                if left >= n:
+                if left >= lenheap:
                     return
                 right = left + 1
                 best = left
-                if right < n and heap[right] < heap[left]:
+                if right < lenheap and heap[right] < heap[left]:
                     best = right
                 if heap[best] < heap[i]:
                     heap[i], heap[best] = heap[best], heap[i]
@@ -72,8 +72,6 @@ class BinaryHeap:
         for i in range(self.size() // 2 - 1, -1, -1):
             self._sift_down(i)
 
-    # ---------- публичный API ----------
-
     def size(self) -> int:
         return len(self._heap)
 
@@ -82,7 +80,7 @@ class BinaryHeap:
 
     def peek(self) -> int:
         if not self._heap:
-            raise IndexError("peek from empty heap")
+            raise IndexError("Пустой Heap")
         return self._heap[0]
 
     def push(self, value: int) -> None:
@@ -92,7 +90,7 @@ class BinaryHeap:
     def pop(self) -> int:
         heap = self._heap
         if not heap:
-            raise IndexError("pop from empty heap")
+            raise IndexError("Невозможно вернуть из Пустого Heap")
         top = heap[0]
         last = heap.pop()
         if heap:

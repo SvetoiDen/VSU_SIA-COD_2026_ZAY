@@ -1,8 +1,6 @@
 from BinaryHeap import BinaryHeap
 from typing import Iterable, List, Tuple
 
-Request = Tuple[str, int]
-
 
 class TopFilmCost:
     def __init__(self, k: int) -> None:
@@ -14,6 +12,7 @@ class TopFilmCost:
         self._bits = 1
 
     def _encode(self, cost: int, arrival: int) -> int:
+        # cost << self._bits == cost*(2**self._bits)
         return (cost << self._bits) - arrival
 
     def _reencode(self) -> None:
@@ -58,3 +57,7 @@ class TopFilmCost:
         # сортировка разрешена только для выбранных, их <= k
         keys = sorted(self._data.keys(), reverse=True)
         return [self._data[key][2] for key in keys]
+
+    @property
+    def heap(self) -> BinaryHeap:
+        return self._heap
