@@ -7,8 +7,6 @@ class PlayerTop:
         self._sl = SkipList(rng=rng)
         self._scores: Dict[int, int] = {}
 
-    # ---------- мутации ----------
-
     def set_score(self, player_id: int, score: int) -> None:
         old = self._scores.get(player_id)
         if old is not None:
