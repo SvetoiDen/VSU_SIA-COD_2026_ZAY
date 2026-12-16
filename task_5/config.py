@@ -15,7 +15,7 @@ COLORS = {
     "water": "#4b9bd3",
     "tree": "#32834a",
     "teleport": "#a65bd4",
-    "path": "#ffdf45",
+    "path": "#DC143C",
     "start": "#20c997",
     "goal": "#ef476f",
     "grid": "#24445a",

@@ -1,6 +1,7 @@
 import heapq
 from itertools import count
 
+
 class AStar:
     """A* для взвешенной сетки с дополнительными рёбрами-телепортами.
 
@@ -17,6 +18,7 @@ class AStar:
             return [start], 0
 
         min_step = min(cell.weight for row in grid.cells for cell in row)
+
         def heuristic(pos):
             if grid.teleports_enabled and grid.teleports:
                 return 0
