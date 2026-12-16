@@ -15,7 +15,9 @@ class GridWidget(QWidget):
         self.start = None
         self.goal = None
         self.rects = []
+        self.rectGrid = []
         self.show_path = True
+        self.check_line = False
         self.as_K = False
         self.k_path = []
         self.setMinimumSize(500, 400)
@@ -26,12 +28,13 @@ class GridWidget(QWidget):
         self.label.setStyleSheet("background: black; color: white")
         self.label.hide()
 
-    def set_data(self, grid, path=None, start=None, goal=None, show_path=True):
+    def set_data(self, grid, path=None, start=None, goal=None, show_path=True, check_line=False):
         self.grid = grid
         self.path = path or []
         self.start = start
         self.goal = goal
         self.show_path = show_path
+        self.check_line = check_line
         if grid is not None:
             self.setFixedSize(grid.cols * self.cell_pixels, grid.rows * self.cell_pixels)
         self.update()
@@ -66,8 +69,12 @@ class GridWidget(QWidget):
         else:
             self.__drawRectGrid(painter, rows, cols, cell_w, cell_h, k_path, k_color)
 
+        if self.check_line:
+            self.draw_path_line(painter, self.path)
+
     def __drawRectGrid(self, painter, rows, cols, cell_w, cell_h, path_set, colorpath):
         for r in range(rows):
+            rectcol = []
             for c in range(cols):
                 cell = self.grid.cells[r][c]
                 color = QColor(COLORS[cell.terrain])
@@ -84,11 +91,14 @@ class GridWidget(QWidget):
                 painter.fillRect(rect, color)
                 painter.setPen(QPen(QColor(COLORS["grid"]), 0.5))
                 painter.drawRect(rect)
+                rectcol.append(rect)
                 self.rects.append((rect, r, c))
                 if cell_w >= 24 and cell_h >= 20:
                     painter.setPen(Qt.GlobalColor.black)
                     painter.setFont(QFont("Arial", 7))
                     painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, str(cell.weight))
+
+            self.rectGrid.append(rectcol)
 
         painter.setPen(QPen(QColor(COLORS["teleport"]), 2))
         painter.setBrush(Qt.BrushStyle.NoBrush)
@@ -98,6 +108,44 @@ class GridWidget(QWidget):
                     QRectF(c * cell_w + cell_w * 0.25, r * cell_h + cell_h * 0.25,
                            cell_w * 0.5, cell_h * 0.5)
                 )
+
+    def draw_path_line(
+            self,
+            painter: QPainter,
+            path: list[tuple[int, int]]
+    ) -> None:
+        cells = self.rectGrid
+        if len(path) < 2:
+            return
+
+        # Сохраняем текущее состояние QPainter.
+        painter.save()
+
+        # Настраиваем перо для отрисовки маршрута.
+        pen = QPen(QColor(255, 0, 0))
+        pen.setWidth(3)
+        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+
+        painter.setPen(pen)
+
+        for i in range(len(path) - 1):
+            row1, col1 = path[i]
+            row2, col2 = path[i + 1]
+
+            # Проверяем корректность координат.
+            if (
+                    not (0 <= row1 < len(cells))
+                    or not (0 <= col1 < len(cells[row1]))
+                    or not (0 <= row2 < len(cells))
+                    or not (0 <= col2 < len(cells[row2]))
+            ):
+                continue
+            start_point = cells[row1][col1].center()
+            end_point = cells[row2][col2].center()
+
+            painter.drawLine(start_point, end_point)
+        painter.restore()
 
     def mousePressEvent(self, e):
         p = e.pos()

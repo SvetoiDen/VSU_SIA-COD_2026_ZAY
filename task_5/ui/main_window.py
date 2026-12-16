@@ -75,6 +75,10 @@ class MainWindow(QMainWindow):
         self.input_current_k.setRange(1, 500)
         self.input_current_k.setValue(1)
         generation.addWidget(self.input_current_k)
+
+        self.check_line = QCheckBox("Нарисовать линию пути?")
+        self.check_line.setChecked(False)
+        generation.addWidget(self.check_line)
         root.addLayout(generation)
 
         self.scroll_area = QScrollArea()
@@ -141,7 +145,7 @@ class MainWindow(QMainWindow):
 
         self.current_path = path or []
         self.grid_widget.set_data(
-            self.grid, path, start, goal, self.draw_path.isChecked()
+            self.grid, path, start, goal, self.draw_path.isChecked(), self.check_line.isChecked()
         )
         if path is None:
             self.status.setText("Маршрут не найден.")
