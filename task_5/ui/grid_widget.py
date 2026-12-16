@@ -1,8 +1,7 @@
-from PyQt6.QtWidgets import QWidget, QLabel
+from PyQt6.QtWidgets import QWidget
 from PyQt6.QtGui import QPainter, QColor, QPen, QFont
 from PyQt6.QtCore import Qt, QRectF
 from task_5.config import COLORS, CELL_SIZE_CM
-
 
 class GridWidget(QWidget):
     def __init__(self, parent=None):
@@ -15,11 +14,6 @@ class GridWidget(QWidget):
         self.show_path = True
         self.setMinimumSize(500, 400)
         self.cell_pixels = max(24, round(self.logicalDpiX() * CELL_SIZE_CM / 2.54))
-
-        self.label = QLabel("0,0", self)
-        self.label.setGeometry(0, 0, 30, 13)
-        self.label.setStyleSheet("background: black; color: white;")
-        self.label.hide()
 
     def set_data(self, grid, path=None, start=None, goal=None, show_path=True):
         self.grid = grid
@@ -56,7 +50,7 @@ class GridWidget(QWidget):
                     color = QColor(COLORS["start"])
                 if pos == self.goal:
                     color = QColor(COLORS["goal"])
-                rect = QRectF(c * cell_w, r * cell_h, cell_w, cell_h)
+                rect = QRectF(c*cell_w, r*cell_h, cell_w, cell_h)
                 painter.fillRect(rect, color)
                 painter.setPen(QPen(QColor(COLORS["grid"]), 0.5))
                 painter.drawRect(rect)
@@ -72,8 +66,8 @@ class GridWidget(QWidget):
         for teleport in self.grid.teleports:
             for r, c in (teleport.first, teleport.second):
                 painter.drawEllipse(
-                    QRectF(c * cell_w + cell_w * 0.25, r * cell_h + cell_h * 0.25,
-                           cell_w * 0.5, cell_h * 0.5)
+                    QRectF(c*cell_w+cell_w*0.25, r*cell_h+cell_h*0.25,
+                           cell_w*0.5, cell_h*0.5)
                 )
         painter.end()
 
