@@ -1,3 +1,5 @@
+from random import randint
+
 from PyQt6.QtCore import Qt, QRectF
 from PyQt6.QtGui import QPainter, QColor, QPen, QFont
 from PyQt6.QtWidgets import QWidget, QLabel
@@ -14,6 +16,8 @@ class GridWidget(QWidget):
         self.goal = None
         self.rects = []
         self.show_path = True
+        self.as_K = False
+        self.k_path = []
         self.setMinimumSize(500, 400)
         self.cell_pixels = max(24, round(self.logicalDpiX() * CELL_SIZE_CM / 2.54))
 
@@ -32,6 +36,10 @@ class GridWidget(QWidget):
             self.setFixedSize(grid.cols * self.cell_pixels, grid.rows * self.cell_pixels)
         self.update()
 
+    def set_K(self, k_path=None):
+        self.as_K = k_path is not None
+        self.k_path = k_path or []
+
     def paintEvent(self, event):
         super().paintEvent(event)
         if self.grid is None:
@@ -39,24 +47,39 @@ class GridWidget(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
 
-        # Масштаб под доступную область. Физические 10 см — ориентир,
-        # но окно не должно выходить за пределы экрана.
+        if self.as_K:
+            color_k = QColor(randint(0, 255), randint(0, 255), randint(0, 255))
+            self.draw_path(painter, color_k, self.k_path)
+        else:
+            self.draw_path(painter)
+
+        painter.end()
+
+    def draw_path(self, painter: QPainter, k_color=None, k_path=None):
         rows, cols = self.grid.rows, self.grid.cols
         cell_w = self.cell_pixels
         cell_h = self.cell_pixels
         path_set = set(self.path) if self.show_path else set()
 
+        if k_color is None and k_path is None:
+            self.__drawRectGrid(painter, rows, cols, cell_w, cell_h, path_set, COLORS['path'])
+        else:
+            self.__drawRectGrid(painter, rows, cols, cell_w, cell_h, k_path, k_color)
+
+    def __drawRectGrid(self, painter, rows, cols, cell_w, cell_h, path_set, colorpath):
         for r in range(rows):
             for c in range(cols):
                 cell = self.grid.cells[r][c]
                 color = QColor(COLORS[cell.terrain])
                 pos = (r, c)
+
                 if pos in path_set:
-                    color = QColor(COLORS["path"])
+                    color = QColor(colorpath)
                 if pos == self.start:
                     color = QColor(COLORS["start"])
                 if pos == self.goal:
                     color = QColor(COLORS["goal"])
+
                 rect = QRectF(c * cell_w, r * cell_h, cell_w, cell_h)
                 painter.fillRect(rect, color)
                 painter.setPen(QPen(QColor(COLORS["grid"]), 0.5))
@@ -67,7 +90,6 @@ class GridWidget(QWidget):
                     painter.setFont(QFont("Arial", 7))
                     painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, str(cell.weight))
 
-        # Телепорты обозначаются фиолетовыми окружностями поверх ландшафта.
         painter.setPen(QPen(QColor(COLORS["teleport"]), 2))
         painter.setBrush(Qt.BrushStyle.NoBrush)
         for teleport in self.grid.teleports:
@@ -76,7 +98,6 @@ class GridWidget(QWidget):
                     QRectF(c * cell_w + cell_w * 0.25, r * cell_h + cell_h * 0.25,
                            cell_w * 0.5, cell_h * 0.5)
                 )
-        painter.end()
 
     def mousePressEvent(self, e):
         p = e.pos()

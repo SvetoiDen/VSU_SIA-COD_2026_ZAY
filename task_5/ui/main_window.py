@@ -2,10 +2,12 @@ from PyQt6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QCheckBox, QSpinBox, QMessageBox, QScrollArea
 )
+
+from task_5.config import DEFAULT_ROWS, DEFAULT_COLS
 from task_5.generators.island_generator import IslandGenerator
 from task_5.services.path_service import PathService
 from task_5.ui.grid_widget import GridWidget
-from task_5.config import DEFAULT_ROWS, DEFAULT_COLS
+
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -60,6 +62,19 @@ class MainWindow(QMainWindow):
         generation.addWidget(self.generate_button)
         self.status = QLabel("Сгенерируйте карту.")
         generation.addWidget(self.status, 1)
+        self.as_K_path = QCheckBox('Воссоздавать "K" пути?')
+        self.as_K_path.setChecked(False)
+        generation.addWidget(self.as_K_path)
+        generation.addWidget(QLabel('Сколько сохранить "K" путей'))
+        self.input_k = QSpinBox()
+        self.input_k.setRange(1, 500)
+        self.input_k.setValue(3)
+        generation.addWidget(self.input_k)
+        generation.addWidget(QLabel('Выберете конкретный "K" путь'))
+        self.input_current_k = QSpinBox()
+        self.input_current_k.setRange(1, 500)
+        self.input_current_k.setValue(1)
+        generation.addWidget(self.input_current_k)
         root.addLayout(generation)
 
         self.scroll_area = QScrollArea()
@@ -110,6 +125,20 @@ class MainWindow(QMainWindow):
             return
 
         path, cost = self.path_service.find(self.grid, start, goal)
+
+        if self.as_K_path.isChecked():
+            k = self.input_k.value()
+            path_k = self.path_service.find_k(self.grid, start, goal, k)
+            current_k = self.input_current_k.value()
+
+            if current_k > k:
+                QMessageBox.warning(self, "Выход за предел K-путей", "Вы вышли за индекс K-путей. Измените и повторите попытку")
+                return
+
+            self.grid_widget.set_K(path_k[current_k])
+        else:
+            self.grid_widget.set_K()
+
         self.current_path = path or []
         self.grid_widget.set_data(
             self.grid, path, start, goal, self.draw_path.isChecked()
